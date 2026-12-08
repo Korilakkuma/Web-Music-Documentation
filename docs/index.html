@@ -5073,8 +5073,8 @@ window.setInterval(() =&gt; {
                 この性質はフーリエ級数やフーリエ変換において重要な性質となります.
               </p>
             </article>
-            <article id="section-fourier-series-parseval-identity">
-              <h5>パーセバルの等式</h5>
+            <article id="section-fourier-series-real-valued-function-parseval-identity">
+              <h5>実関数におけるパーセバルの等式</h5>
               <p>
                 周期 <span class="math-inline">$2\pi$</span> の区分的に滑らかな周期関数 <span class="math-inline">$f\left(t\right)$</span> において,
                 正規直交関数系 <span class="math-inline">$\left\{\mathrm{u}_{k}\left(t\right)\right\}$</span> として, フーリエ係数
@@ -5086,18 +5086,22 @@ window.setInterval(() =&gt; {
                 $
                   \begin{flalign}
                     &||f\left(t\right)||^{2} = \sum_{k=0}^{\infty}{\alpha_{k}}^{2} \\
-                    &\left( ||f\left(t\right)|| = \sqrt{\int_{-\pi}^{\pi} \left\{f\left(t\right)\right\}^{2}dx} \right) \\
+                    &\left( ||f\left(t\right)|| = \sqrt{\int_{-\pi}^{\pi} \left|f\left(t\right)\right|^{2}dt} \right) \\
                   \end{flalign}
                 $
               </div>
               <p>
-                直交関数系とは, ノルム (ベクトルで言うところの内積) が <code>0</code> になる関数系のことです. 例えば,
+                直交関数系とは, 異なる関数の内積
+                <span class="math-inline">$\left( \left(f \cdot g\right) = \int_{-\pi}^{\pi} f\left(t\right)g\left(t\right)dt \right)$</span> が
+                <code>0</code> になる関数系のことです. 例えば,
                 <span class="math-inline">$\left\{1, \cos\left(t\right), \sin\left(t\right), \cos\left(2t\right), \sin\left(2t\right) \cdots \right\}$</span>
-                は直交関数系であり, ノルムを <code>1</code> に正規化すれば正規直交関数系なので,
+                は直交関数系であり, ノルム
+                <span class="math-inline">$\left( ||f\left(t\right)|| = \sqrt{\int_{-\pi}^{\pi} \left|f\left(t\right)\right|^{2}dt} \right)$</span> を
+                <code>1</code> に正規化すれば正規直交関数系なので,
                 <span class="math-inline"
-                  >$\left\{\mathrm{u}_{k}\left(t\right)\right\} = \left\{\frac{1}{\sqrt{2\pi}}, \frac{\cos\left(t\right)}{\sqrt{2\pi}},
-                  \frac{\sin\left(t\right)}{\sqrt{2\pi}}, \frac{\cos\left(2t\right)}{\sqrt{2\pi}}, \frac{\sin\left(2t\right)}{\sqrt{2\pi}} \cdots \right\}$
-                  の一例と言えます (この正規直交関数系からなんとなく, フーリエ級数の形が見えるのではないでしょうか).</span
+                  >$\left\{\mathrm{u}_{k}\left(t\right)\right\} = \left\{\frac{1}{\sqrt{2\pi}}, \frac{\cos\left(t\right)}{\sqrt{\pi}},
+                  \frac{\sin\left(t\right)}{\sqrt{\pi}}, \frac{\cos\left(2t\right)}{\sqrt{\pi}}, \frac{\sin\left(2t\right)}{\sqrt{\pi}} \cdots \right\}$
+                  は正規直交関数系の一例です (この正規直交関数系からなんとなく, フーリエ級数の形が見えるのではないでしょうか).</span
                 >
               </p>
               <p>実は, パーセバルの等式は中学数学で習う, ピタゴラスの定理の一般化 (内積空間におけるピタゴラスの定理) でもあります.</p>
