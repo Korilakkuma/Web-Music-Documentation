@@ -5174,7 +5174,22 @@ window.setInterval(() =&gt; {
               $
                 \begin{flalign}
                   &F\left(f\right) = \int_{-\infty}^{\infty}f\left(t\right)e^{-j2 \pi ft}dt \\
-                  &f\left(t\right) = \frac{1}{2 \pi}\int_{-\infty}^{\infty}F\left(f\right)e^{j2 \pi tf}df \\
+                  &f\left(t\right) = \int_{-\infty}^{\infty}F\left(f\right)e^{j2 \pi tf}df \\
+                \end{flalign}
+              $
+            </div>
+            <p>
+              あるいは, 角速度 (<span class="math-inline">$\omega (= 2 \pi f)$</span>) によるフーリエ変換と逆フーリエ変換の定義式では, 逆フーリエ変換には係数
+              (<span class="math-inline">$\frac{1}{2 \pi}$</span>) がつくことに注意してください (置換積分 (<span class="math-inline"
+                >$df = \frac{d \omega}{2 \pi}$</span
+              >) から導出できます).
+            </p>
+            <div class="math-block">
+              <!-- prettier-ignore -->
+              $
+                \begin{flalign}
+                  &F\left(\omega\right) = \int_{-\infty}^{\infty}f\left(t\right)e^{-j \omega t}dt \\
+                  &f\left(t\right) = \frac{1}{2 \pi}\int_{-\infty}^{\infty}F\left(\omega\right)e^{j \omega t}d\omega \\
                 \end{flalign}
               $
             </div>
@@ -5186,14 +5201,14 @@ window.setInterval(() =&gt; {
               <!-- prettier-ignore -->
               $
                 \begin{flalign}
-                  &f\left(t\right) = \lim_{T \to \infty} \sum_{n=-\infty}^{\infty}c_{n}e^{jn\frac{2 \pi}{T}t} = \lim_{T \to \infty} \sum_{n=-\infty}^{\infty}\left\{\frac{1}{T}\int_{-\frac{T}{2}}^{\frac{T}{2}}f\left(t\right)e^{-jn\frac{2 \pi}{T}t}dt\right\}e^{jn\frac{2 \pi}{T}t} = \frac{1}{2 \pi}\int_{-\infty}^{\infty}\left\{\int_{-\infty}^{\infty}f\left(t\right)e^{-j2 \pi ft}dt\right\}e^{j2 \pi tf}df \\
+                  &f\left(t\right) = \lim_{T \to \infty} \sum_{n=-\infty}^{\infty}c_{n}e^{jn\frac{2 \pi}{T}t} = \lim_{T \to \infty} \sum_{n=-\infty}^{\infty}\left\{\frac{1}{T}\int_{-\frac{T}{2}}^{\frac{T}{2}}f\left(t\right)e^{-jn\frac{2 \pi}{T}t}dt\right\}e^{jn\frac{2 \pi}{T}t} = \int_{-\infty}^{\infty}\left\{\int_{-\infty}^{\infty}f\left(t\right)e^{-j2 \pi ft}dt\right\}e^{j2 \pi tf}df \\
                 \end{flalign}
               $
             </div>
             <p>
-              フーリエ変換では, ディリクレの条件に追加して, <b>絶対可積分</b> (<span class="math-inline"
+              フーリエ変換と逆フーリエ変換では, ディリクレの条件に追加して, <b>絶対可積分</b> (<span class="math-inline"
                 >$\int_{-\infty}^{\infty}\left|f\left(t\right)\right|dt \lt \infty$</span
-              >) が必要条件となります. フーリエ変換をより理解するには, <b>デルタ関数</b>や<b>単位階段関数</b>の理解もあるとよいかもしれません.
+              >) と合わせて十分条件となります.
             </p>
             <section id="section-spectrum">
               <h5>スペクトル</h5>
