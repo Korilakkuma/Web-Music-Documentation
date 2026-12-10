@@ -5163,6 +5163,31 @@ window.setInterval(() =&gt; {
               また, 複素フーリエ級数によって, フーリエ級数の問題点である, 位相をシフトするとフーリエ係数の値が変化する問題
               (余弦波と正弦波は位相の違いでしかないので, 原信号が同じでもフーリエ係数が異なることが起きうる) を発展的に解決します.
             </p>
+            <article id="section-fourier-series-parseval-identity">
+              <h5>複素フーリエ級数におけるパーセバルの等式</h5>
+              <p>
+                複素フーリエ級数においても, 正規直交関数系を
+                <span class="math-inline">$\left\{\mathrm{u}_{k}\left(t\right)\right\} = \left\{ \frac{e^{jnt}}{\sqrt{2 \pi}} \right\}$</span> とすることで,
+                以下のパーセバルの等式が成立します.
+              </p>
+              <div class="math-block">
+                <!-- prettier-ignore -->
+                $
+                  \begin{flalign}
+                    &\frac{1}{T} \int_{-\frac{T}{2}}^{\frac{T}{2}} \left|f\left(t\right)\right|^{2}dt = \sum_{n=-\infty}^{\infty} \left|c_{n}\right|^{2} \\
+                  \end{flalign}
+                $
+              </div>
+              <p>
+                複素フーリエ級数の定義と, 複素関数の内積
+                <span class="math-inline">$\left( \left(f \cdot g\right) = \int_{-\pi}^{\pi} f\left(t\right)\overline{g\left(t\right)}dt \right)$</span>,
+                および, 正規直交基底 <span class="math-inline">$\left( \int_{-\pi}^{\pi} \left|e^{jnt}\right|^{2} dt = 2 \pi \right)$</span> から導出できます.
+              </p>
+              <p>
+                物理的には, 左辺を信号 1 周期あたりのパワー, 右辺の各項 (<span class="math-inline">$\left| c_{n} \right|^{2}$</span>)
+                を各周波数成分のパワースペクトルとして, 時間領域と周波数領域でエネルギーが保存されるという重要な性質を意味します.
+              </p>
+            </article>
           </section>
           <section id="section-fourier-transform">
             <h4>フーリエ変換</h4>
