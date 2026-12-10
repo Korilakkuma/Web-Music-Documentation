@@ -5240,6 +5240,21 @@ window.setInterval(() =&gt; {
                 >$\int_{-\infty}^{\infty}\left|f\left(t\right)\right|dt \lt \infty$</span
               >) と合わせて十分条件となります.
             </p>
+            <article id="section-fourier-transform-parseval-theorem">
+              <h5>フーリエ変換におけるパーセバルの等式</h5>
+              <p>
+                複素フーリエ級数において周期を <span class="math-inline">$\infty$</span> に拡張すると, 以下のフーリエ変換におけるパーセバルの等式が導出できます.
+              </p>
+              <div class="math-block">
+                <!-- prettier-ignore -->
+                $
+                  \begin{flalign}
+                    &\int_{-\infty}^{\infty} \left|f\left(t\right)\right|^{2}dt = \int_{-\infty}^{\infty} \left|F\left(f\right)\right|^{2}df = \frac{1}{2 \pi} \int_{-\infty}^{\infty} \left|F\left(\omega\right)\right|^{2}d \omega \\
+                  \end{flalign}
+                $
+              </div>
+              <p>物理的には, 左辺を時間領域の全エネルギー, 右辺の周波数領域のエネルギーが完全に一致すること, すなわち, エネルギー保存則を意味します.</p>
+            </article>
             <section id="section-spectrum">
               <h5>スペクトル</h5>
               <p>
