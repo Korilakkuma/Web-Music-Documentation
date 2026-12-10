@@ -3294,6 +3294,108 @@ const createQuantization = (svg, bit, fillColor, showOriginal, showSampling) => 
   }
 };
 
+const createDirichletConditions = (svg) => {
+  const innerWidth = Number(svg.getAttribute('width')) - padding * 2;
+  const innerHeight = Number(svg.getAttribute('height')) - padding * 2;
+
+  createCoordinateRect(svg);
+
+  const leftRect = document.createElementNS(xmlns, 'rect');
+
+  leftRect.setAttribute('x', padding.toString(10));
+  leftRect.setAttribute('y', padding.toString(10));
+  leftRect.setAttribute('width', (innerWidth / 2).toString(10));
+  leftRect.setAttribute('height', lineWidth.toString(10));
+  leftRect.setAttribute('stroke', 'none');
+  leftRect.setAttribute('fill', waveColor);
+
+  const leftCircle = document.createElementNS(xmlns, 'circle');
+
+  leftCircle.setAttribute('cx', (padding + innerWidth / 2).toString(10));
+  leftCircle.setAttribute('cy', padding.toString(10));
+  leftCircle.setAttribute('r', '6');
+  leftCircle.setAttribute('stroke', baseColor);
+  leftCircle.setAttribute('stroke-width', lineWidth.toString(10));
+  leftCircle.setAttribute('fill', white);
+
+  const leftText = document.createElementNS(xmlns, 'text');
+
+  leftText.textContent = 'f(t - 0)';
+
+  leftText.setAttribute('x', (padding + innerWidth / 2).toString(10));
+  leftText.setAttribute('y', (padding - 12).toString(10));
+  leftText.setAttribute('text-anchor', 'middle');
+  leftText.setAttribute('stroke', 'none');
+  leftText.setAttribute('fill', baseColor);
+  leftText.setAttribute('font-size', '18px');
+
+  const rightRect = document.createElementNS(xmlns, 'rect');
+
+  rightRect.setAttribute('x', (padding + innerWidth / 2).toString(10));
+  rightRect.setAttribute('y', (padding + innerHeight / 2).toString(10));
+  rightRect.setAttribute('width', (innerWidth / 2).toString(10));
+  rightRect.setAttribute('height', lineWidth.toString(10));
+  rightRect.setAttribute('stroke', 'none');
+  rightRect.setAttribute('fill', waveColor);
+
+  const rightCircle = document.createElementNS(xmlns, 'circle');
+
+  rightCircle.setAttribute('cx', (padding + innerWidth / 2).toString(10));
+  rightCircle.setAttribute('cy', (padding + innerHeight / 2).toString(10));
+  rightCircle.setAttribute('r', '6');
+  rightCircle.setAttribute('stroke', baseColor);
+  rightCircle.setAttribute('stroke-width', lineWidth.toString(10));
+  rightCircle.setAttribute('fill', white);
+
+  const rightText = document.createElementNS(xmlns, 'text');
+
+  rightText.textContent = 'f(t + 0)';
+
+  rightText.setAttribute('x', (padding + innerWidth / 2).toString(10));
+  rightText.setAttribute('y', (padding + innerHeight / 2 + 24).toString(10));
+  rightText.setAttribute('text-anchor', 'middle');
+  rightText.setAttribute('stroke', 'none');
+  rightText.setAttribute('fill', baseColor);
+  rightText.setAttribute('font-size', '18px');
+
+  const path = document.createElementNS(xmlns, 'path');
+
+  path.setAttribute('d', `M${padding + innerWidth / 2} ${padding} L${padding + innerWidth / 2} ${padding + innerHeight / 2}`);
+  path.setAttribute('stroke', baseColor);
+  path.setAttribute('stroke-width', lineWidth.toString(10));
+  path.setAttribute('stroke-dasharray', '5,5');
+
+  const middleCircle = document.createElementNS(xmlns, 'circle');
+
+  middleCircle.setAttribute('cx', (padding + innerWidth / 2).toString(10));
+  middleCircle.setAttribute('cy', (padding + 0.25 * innerHeight).toString(10));
+  middleCircle.setAttribute('r', '6');
+  middleCircle.setAttribute('stroke', baseColor);
+  middleCircle.setAttribute('stroke-width', lineWidth.toString(10));
+  middleCircle.setAttribute('fill', baseColor);
+
+  const middleText = document.createElementNS(xmlns, 'text');
+
+  middleText.textContent = '(f(t - 0) + f(t + 0)) / 2';
+
+  middleText.setAttribute('x', (padding + innerWidth / 2 + 12).toString(10));
+  middleText.setAttribute('y', (padding + 0.25 * innerHeight + 4).toString(10));
+  middleText.setAttribute('text-anchor', 'start');
+  middleText.setAttribute('stroke', 'none');
+  middleText.setAttribute('fill', baseColor);
+  middleText.setAttribute('font-size', '18px');
+
+  svg.appendChild(path);
+  svg.appendChild(leftRect);
+  svg.appendChild(leftCircle);
+  svg.appendChild(leftText);
+  svg.appendChild(rightRect);
+  svg.appendChild(rightCircle);
+  svg.appendChild(rightText);
+  svg.appendChild(middleCircle);
+  svg.appendChild(middleText);
+};
+
 const visualFourierSeries = (svg) => {
   const N = audiocontext.sampleRate;
 
@@ -26083,6 +26185,8 @@ createSampling(document.getElementById('svg-figure-sampling-theorem'), 48, true)
 createQuantization(document.getElementById('svg-figure-quantization'), 3, lightWaveColor, true, true);
 createQuantization(document.getElementById('svg-figure-quantization-bits'), 4, lightWaveColor, false, true);
 createQuantization(document.getElementById('svg-figure-coding'), 4, alphaBaseColor, false, false);
+
+createDirichletConditions(document.getElementById('svg-figure-dirichlet-conditions'));
 
 visualFourierSeries(document.getElementById('svg-fourier-series'));
 

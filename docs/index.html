@@ -5047,6 +5047,25 @@ window.setInterval(() =&gt; {
               <b>リーマン・ルベーグの補助定理</b>や<b>パーセバルの等式</b>などを理解する必要があります. 簡単な解説を記載しますが,
               数学的な厳密性を理解したい場合は, それぞれ最適なドキュメントを参考にしてください.
             </p>
+            <article id="section-fourier-series-dirichlet-conditions">
+              <h5>ディリクレの条件</h5>
+              <ul>
+                <li>不連続点が有限個</li>
+                <li>1 周期の間に極値 (波の山と谷) が有限個</li>
+              </ul>
+              <p>
+                ディリクレの条件は, 厳密に証明しようとすると難しいですが, 直感的な理解は, 無限に振動を繰り返したり,
+                無限大に発散したりしない現実的な波形かどうかというイメージです.
+              </p>
+              <p>
+                また, 矩形波のように, 不連続点があっても, 有限個であればディリクレの条件を満たします. 不連続点がある場合, フーリエ級数は不連続点間の中央の値
+                (<span class="math-inline">$\frac{f\left(t - 0\right) + f\left(t + 0\right)}{2}$</span> (左側極限と右側極限の平均値)) に収束します.
+              </p>
+              <figure>
+                <svg id="svg-figure-dirichlet-conditions" width="720" height="360" data-parameters="true" data-a="1" />
+                <figcaption>ディリクレの条件における不連続点の収束</figcaption>
+              </figure>
+            </article>
             <article id="section-fourier-series-riemann–lebesgue-lemma">
               <h5>リーマン・ルベーグの補助定理 (リーマン・ルベーグの補題)</h5>
               <p>
