@@ -5072,6 +5072,13 @@ window.setInterval(() =&gt; {
                 <span class="math-inline">$a \le t \le b$</span> で<b>区分的に滑らかな関数</b>であり,
                 この性質はフーリエ級数やフーリエ変換において重要な性質となります.
               </p>
+              <p>
+                リーマン・ルベーグの補助定理の直感的な理解は, 周波数が高くなるほどプラスの面積とマイナスの面積が同等に相殺して, 積分値が
+                <code>0</code> に収束するというイメージです. リーマン・ルベーグの補助定理によって, フーリエ級数の項数を無限に近づけるほど, ある時刻
+                <span class="math-inline">$t$</span> から離れた時刻 (遠点) での波が相殺して <code>0</code> になることが保証されます. したがって,
+                フーリエ級数の収束性を証明するためには, ある時刻 <span class="math-inline">$t$</span> の近傍の点が元の値 (不連続点では左右の極限の平均値)
+                に収束することを保証する必要があります (このために, ディリクレの条件が必要となります).
+              </p>
             </article>
             <article id="section-fourier-series-real-valued-function-parseval-identity">
               <h5>実関数におけるパーセバルの等式</h5>
