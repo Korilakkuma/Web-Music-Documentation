@@ -1,121 +1,95 @@
 class RingBuffer {
   constructor(size) {
-    this.size = size;
-    this.queue = new Float32Array(size);
+    this.size = Math.ceil(size) + 1;
+    this.queue = new Float32Array(this.size);
 
-    this.rear = 0; // enqueue
-    this.front = 0; // dequeue
-
-    // number of samples for delay time
-    this.interval = 0;
+    // Index for Write Delay Sample
+    this.rear = 0;
   }
 
   write(data) {
-    if (this.isFull()) {
-      return;
-    }
-
     this.queue[this.rear++] = data;
 
     if (this.rear >= this.size) {
-      this.rear = 0;
+      this.rear %= this.size;
     }
   }
 
-  read() {
-    if (this.isEmpty()) {
-      return 0.0;
+  read(delaySamples) {
+    const clampedSamples = Math.min(Math.max(0.0, delaySamples), this.size - 2);
+
+    let front = this.rear - 1 - clampedSamples;
+
+    if (front < 0) {
+      front += this.size;
     }
 
-    if (this.interval === 0) {
-      return 0.0;
-    }
+    // Linear Interpolation
+    const index1 = Math.floor(front) % this.size;
+    const index0 = Math.floor(front - 1 + this.size) % this.size;
 
-    const interval = this.rear - this.interval;
+    const delta = front - Math.floor(front);
 
-    this.front = interval >= 0 ? interval : this.rear + this.interval;
-
-    if (this.front < 0) {
-      return 0.0;
-    }
-
-    const data = this.queue[this.front++];
-
-    if (this.front >= this.size) {
-      this.front = 0;
-    }
-
-    return data;
-  }
-
-  isEmpty() {
-    return this.rear === this.front;
-  }
-
-  isFull() {
-    return (this.rear + 1) % this.size === this.front;
+    return this.queue[index0] * (1.0 - delta) + this.queue[index1] * delta;
   }
 
   reset() {
     this.queue.fill(0.0);
-
     this.rear = 0;
-    this.front = 0;
-  }
-
-  setInerval(interval) {
-    this.interval = Math.trunc(interval);
   }
 }
 
 class DelayNodeProcessor extends AudioWorkletProcessor {
-  static MAX_DELAY_TIME = 0.5;
+  static MAX_DELAY_TIME = 5;
+
+  static get parameterDescriptors() {
+    return [
+      {
+        name: 'delayTime',
+        defaultValue: 0.0,
+        minValue: 0.0,
+        maxValue: DelayNodeProcessor.MAX_DELAY_TIME,
+        automationRate: 'a-rate'
+      }
+    ];
+  }
 
   constructor() {
     super();
 
-    this.ringbuffer = new RingBuffer(DelayNodeProcessor.MAX_DELAY_TIME * sampleRate);
-
-    this.delayTime = 0.0;
-    this.wet = 0.0;
+    this.ringbuffers = [new RingBuffer(DelayNodeProcessor.MAX_DELAY_TIME * sampleRate), new RingBuffer(DelayNodeProcessor.MAX_DELAY_TIME * sampleRate)];
 
     this.port.onmessage = (event) => {
-      if (typeof event.data.delayTime === 'number') {
-        if (event.data.delayTime <= DelayNodeProcessor.MAX_DELAY_TIME) {
-          this.delayTime = event.data.delayTime;
-          this.ringbuffer.setInerval(this.delayTime * sampleRate);
-        }
-      }
-
-      if (typeof event.data.wet === 'number') {
-        if (event.data.wet >= 0.0 && event.data.wet <= 1.0) {
-          this.wet = event.data.wet;
-        }
-      }
-
-      if (typeof event.data.reset === 'boolean') {
-        if (event.data.reset) {
-          this.ringbuffer.reset();
-        }
+      if (typeof event.data.reset === 'boolean' && event.data.reset) {
+        this.ringbuffers.forEach((ringbuffer) => {
+          ringbuffer.reset();
+        });
       }
     };
   }
 
-  process(inputs, outputs) {
+  process(inputs, outputs, parameters) {
     const input = inputs[0];
     const output = outputs[0];
 
-    const numberOfChannels = input.length;
+    if (!input || input.length === 0) {
+      return true;
+    }
+
+    const numberOfChannels = Math.min(input.length, this.ringbuffers.length);
+
+    const delayTimeParam = parameters.delayTime;
 
     for (let channelNumber = 0; channelNumber < numberOfChannels; channelNumber++) {
       const bufferSize = input[channelNumber].length;
+      const ringbuffer = this.ringbuffers[channelNumber];
 
       for (let n = 0; n < bufferSize; n++) {
-        const inputData = input[channelNumber][n];
+        const currentDelayTime = delayTimeParam.length > 1 ? delayTimeParam[n] : delayTimeParam[0];
 
-        this.ringbuffer.write(inputData);
+        ringbuffer.write(input[channelNumber][n]);
 
-        output[channelNumber][n] = this.wet * this.ringbuffer.read();
+        output[channelNumber][n] = ringbuffer.read(currentDelayTime * sampleRate);
       }
     }
 

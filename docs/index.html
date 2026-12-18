@@ -7178,7 +7178,8 @@ context.audioWorklet.addModule(&apos;./audio-worklets/delay-node.js&apos;)
   .then(() =&gt; {
     const delayProcessor = new AudioWorkletNode(context, &apos;DelayNodeProcessor&apos;);
 
-    const gain = new GainNode(audiocontext, { gain: 1 });
+    const dry = new GainNode(context, { gain: 1 });
+    const wet = new GainNode(context, { gain: 0 });
 
     const buttonElement = document.getElementById(&apos;button-delay-node&apos;);
 
@@ -7204,12 +7205,13 @@ context.audioWorklet.addModule(&apos;./audio-worklets/delay-node.js&apos;)
       oscillator = new OscillatorNode(context);
 
       // OscillatorNode (Input) -&gt; GainNode (Dry) -&gt; AudioDestinationNode (Output)
-      oscillator.connect(gain);
-      gain.connect(context.destination);
+      oscillator.connect(dry);
+      dry.connect(context.destination);
 
-      // OscillatorNode (Input) -&gt; AudioWorkletNode (DelayNode and Wet) -&gt; AudioDestinationNode (Output)
+      // OscillatorNode (Input) -&gt; AudioWorkletNode (DelayNode) -&gt; GainNode (Wet) -&gt; AudioDestinationNode (Output)
       oscillator.connect(delayProcessor);
-      delayProcessor.connect(context.destination);
+      delayProcessor.connect(wet);
+      wet.connect(context.destination);
 
       oscillator.start(0);
 
@@ -7236,23 +7238,21 @@ context.audioWorklet.addModule(&apos;./audio-worklets/delay-node.js&apos;)
     rangeDelayTimeElement.addEventListener(&apos;input&apos;, () =&gt; {
       const delayTime = rangeDelayTimeElement.valueAsNumber;
 
-      delayProcessor.port.postMessage({ delayTime });
+      delayProcessor.parameters.get(&apos;delayTime&apos;).value = delayTime;
 
       outputDelayTimeElement.textContent = `${delayTime.toFixed(2)} sec`;
     });
 
     rangeDryElement.addEventListener(&apos;input&apos;, () =&gt; {
-      gain.gain.value = rangeDryElement.valueAsNumber;
+      dry.gain.value = rangeDryElement.valueAsNumber;
 
-      outputDryElement.textContent = gain.gain.value.toFixed(2);
+      outputDryElement.textContent = dry.gain.value.toFixed(2);
     });
 
     rangeWetElement.addEventListener(&apos;input&apos;, () =&gt; {
-      const wet = rangeWetElement.valueAsNumber;
+      wet.gain.value = rangeWetElement.valueAsNumber;
 
-      delayProcessor.port.postMessage({ wet });
-
-      outputWetElement.textContent = wet.toFixed(2);
+      outputWetElement.textContent = wet.gain.value.toFixed(2);
     });
   })
   .catch((error) =&gt; {
@@ -7262,125 +7262,98 @@ context.audioWorklet.addModule(&apos;./audio-worklets/delay-node.js&apos;)
                 data-prismjs-copy="クリップボードにコピー"
                 data-prismjs-copy-success="コピーしました"
               ><code class="language-js line-numbers">// Filename is &apos;./audio-worklets/delay-node.js&apos;
-
 class RingBuffer {
   constructor(size) {
-    this.size  = size;
-    this.queue = new Float32Array(size);
+    this.size  = Math.ceil(size) + 1;
+    this.queue = new Float32Array(this.size);
 
-    this.rear  = 0;  // enqueue
-    this.front = 0;  // dequeue
-
-    // number of samples for delay time
-    this.interval = 0;
+    // Index for Write Delay Sample
+    this.rear = 0;
   }
 
   write(data) {
-    if (this.isFull()) {
-      return;
-    }
-
     this.queue[this.rear++] = data;
 
     if (this.rear &gt;= this.size) {
-      this.rear = 0;
+      this.rear %= this.size;
     }
   }
 
-  read() {
-    if (this.isEmpty()) {
-      return 0.0;
+  read(delaySamples) {
+    const clampedSamples = Math.min(Math.max(0.0, delaySamples), (this.size - 2));
+
+    let front = (this.rear - 1) - clampedSamples;
+
+    if (front &lt; 0) {
+      front += this.size;
     }
 
-    if (this.interval === 0) {
-      return 0.0;
-    }
+    // Linear Interpolation
+    const index1 = Math.floor(front) % this.size;
+    const index0 = Math.floor(front - 1 + this.size) % this.size;
 
-    const interval = this.rear - this.interval;
+    const delta = front - Math.floor(front);
 
-    this.front = interval &gt;= 0 ? interval : (this.rear + this.interval);
-
-    if (this.front &lt; 0) {
-      return 0.0;
-    }
-
-    const data = this.queue[this.front++];
-
-    if (this.front &gt;= this.size) {
-      this.front = 0;
-    }
-
-    return data;
-  }
-
-  isEmpty() {
-    return this.rear === this.front;
-  }
-
-  isFull() {
-    return ((this.rear + 1) % this.size) === this.front;
+    return (this.queue[index0] * (1.0 - delta)) + (this.queue[index1] * delta);
   }
 
   reset() {
     this.queue.fill(0.0);
-
-    this.rear  = 0;
-    this.front = 0;
-  }
-
-  setInerval(interval) {
-    this.interval = Math.trunc(interval);
+    this.rear = 0;
   }
 }
 
 class DelayNodeProcessor extends AudioWorkletProcessor {
-  static MAX_DELAY_TIME = 0.5;
+  static MAX_DELAY_TIME = 5;
+
+  static get parameterDescriptors() {
+    return [
+      {
+        name          : &apos;delayTime&apos;,
+        defaultValue  : 0.0,
+        minValue      : 0.0,
+        maxValue      : DelayNodeProcessor.MAX_DELAY_TIME,
+        automationRate: &apos;a-rate&apos;
+      }
+    ];
+  }
 
   constructor() {
     super();
 
-    this.ringbuffer = new RingBuffer(DelayNodeProcessor.MAX_DELAY_TIME * sampleRate);
-
-    this.delayTime = 0.0;
-    this.wet       = 0.0;
+    this.ringbuffers = [new RingBuffer(DelayNodeProcessor.MAX_DELAY_TIME * sampleRate), new RingBuffer(DelayNodeProcessor.MAX_DELAY_TIME * sampleRate)];
 
     this.port.onmessage = (event) =&gt; {
-      if (typeof event.data.delayTime === &apos;number&apos;) {
-        if (event.data.delayTime &lt;= DelayNodeProcessor.MAX_DELAY_TIME) {
-          this.delayTime = event.data.delayTime;
-          this.ringbuffer.setInerval(this.delayTime * sampleRate);
-        }
-      }
-
-      if (typeof event.data.wet === &apos;number&apos;) {
-        if ((event.data.wet &gt;= 0.0) &amp;&amp; (event.data.wet &lt;= 1.0)) {
-          this.wet = event.data.wet;
-        }
-      }
-
-      if (typeof event.data.reset === &apos;boolean&apos;) {
-        if (event.data.reset) {
-          this.ringbuffer.reset();
-        }
+      if (typeof event.data.reset === &apos;boolean&apos; &amp;&amp; event.data.reset) {
+        this.ringbuffers.forEach((ringbuffer) =&gt; {
+          ringbuffer.reset();
+        });
       }
     };
   }
 
-  process(inputs, outputs) {
+  process(inputs, outputs, parameters) {
     const input  = inputs[0];
     const output = outputs[0];
 
-    const numberOfChannels = input.length;
+    if (!input || (input.length === 0)) {
+      return true;
+    }
+
+    const numberOfChannels = Math.min(input.length, this.ringbuffers.length);
+
+    const delayTimeParam = parameters.delayTime;
 
     for (let channelNumber = 0; channelNumber &lt; numberOfChannels; channelNumber++) {
       const bufferSize = input[channelNumber].length;
+      const ringbuffer = this.ringbuffers[channelNumber];
 
       for (let n = 0; n &lt; bufferSize; n++) {
-        const inputData = input[channelNumber][n];
+        const currentDelayTime = delayTimeParam.length &gt; 1 ? delayTimeParam[n] : delayTimeParam[0];
 
-        this.ringbuffer.write(inputData);
+        ringbuffer.write(input[channelNumber][n]);
 
-        output[channelNumber][n] = this.wet * this.ringbuffer.read();
+        output[channelNumber][n] = ringbuffer.read(currentDelayTime * sampleRate);
       }
     }
 
@@ -7408,18 +7381,13 @@ registerProcessor(&apos;DelayNodeProcessor&apos;, DelayNodeProcessor);</code></p
                 停止時のリングバッファの初期化処理も, enqueue されているオーディオデータ (遅延音) をすべて dequeue してから初期化する必要があります.
                 メインスレッドの実装は同じでも, <code>DelayNode</code> の場合, 遅延音が確実に再生されるはずです.
               </p>
-              <p>
-                あとは, JavaScript による実装なので, 設定できるディレイタイムが短くなってしまうことです
-                (ディレイタイムが長くなるほどリングバッファのサイズも大きくなってしまいます. また, JavaScript のパフォーマンスが向上したとは言え,
-                ネイティブコード (レンダリングエンジンの実装コードである C++) よりはやはり劣ります. JavaScript で実装する以上, 解決は難しいかもしれません).
-              </p>
               <div class="app-container flexbox">
                 <div>
                   <button type="button" id="button-delay-node">start</button>
                 </div>
                 <div class="flexbox">
                   <label for="range-delay-node-delay-time">delayTime</label>
-                  <input type="range" id="range-delay-node-delay-time" value="0" min="0" max="0.5" step="0.01" />
+                  <input type="range" id="range-delay-node-delay-time" value="0" min="0" max="5" step="0.01" />
                   <output id="output-delay-node-delay-time-value" for="range-delay-node-delay-time">0.00 sec</output>
                 </div>
                 <div class="flexbox">

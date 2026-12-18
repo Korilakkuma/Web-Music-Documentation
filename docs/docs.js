@@ -6001,7 +6001,8 @@ const delayNode = () => {
     .then(() => {
       const delayProcessor = new AudioWorkletNode(audiocontext, 'DelayNodeProcessor');
 
-      const gain = new GainNode(audiocontext, { gain: 1 });
+      const dry = new GainNode(audiocontext, { gain: 1 });
+      const wet = new GainNode(audiocontext, { gain: 0 });
 
       const buttonElement = document.getElementById('button-delay-node');
       const rangeDelayTimeElement = document.getElementById('range-delay-node-delay-time');
@@ -6024,11 +6025,12 @@ const delayNode = () => {
 
         oscillator = new OscillatorNode(audiocontext);
 
-        oscillator.connect(gain);
-        gain.connect(audiocontext.destination);
+        oscillator.connect(dry);
+        dry.connect(audiocontext.destination);
 
         oscillator.connect(delayProcessor);
-        delayProcessor.connect(audiocontext.destination);
+        delayProcessor.connect(wet);
+        wet.connect(audiocontext.destination);
 
         oscillator.start(0);
 
@@ -6057,23 +6059,21 @@ const delayNode = () => {
       rangeDelayTimeElement.addEventListener('input', () => {
         const delayTime = rangeDelayTimeElement.valueAsNumber;
 
-        delayProcessor.port.postMessage({ delayTime });
+        delayProcessor.parameters.get('delayTime').value = delayTime;
 
         outputDelayTimeElement.textContent = `${delayTime.toFixed(2)} sec`;
       });
 
       rangeDryElement.addEventListener('input', () => {
-        gain.gain.value = rangeDryElement.valueAsNumber;
+        dry.gain.value = rangeDryElement.valueAsNumber;
 
-        outputDryElement.textContent = gain.gain.value.toFixed(2);
+        outputDryElement.textContent = dry.gain.value.toFixed(2);
       });
 
       rangeWetElement.addEventListener('input', () => {
-        const wet = rangeWetElement.valueAsNumber;
+        wet.gain.value = rangeWetElement.valueAsNumber;
 
-        delayProcessor.port.postMessage({ wet });
-
-        outputWetElement.textContent = wet.toFixed(2);
+        outputWetElement.textContent = wet.gain.value.toFixed(2);
       });
     })
     .catch(console.error);
